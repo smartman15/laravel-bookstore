@@ -1,7 +1,8 @@
 <x-layout>
+    <h3>Category Lists</h3>
     @if(count($categories))
         @foreach($categories as $category)
-            <h3>Category Lists</h3>
+            
             <div>{{ $category->name }}
                 <a href="/categories/{{ $category->id }}/edit">Edit</a>
                 <a href="">Delete</a>

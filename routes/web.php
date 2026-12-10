@@ -15,3 +15,4 @@ Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/categories/create', [CategoryController::class, 'create']);
 Route::post('/categories', [CategoryController::class, 'store']);
 Route::get('/categories/{category}/edit', [CategoryController::class, 'edit']);
+Route::patch('/categories', [CategoryController::class, 'update']);
