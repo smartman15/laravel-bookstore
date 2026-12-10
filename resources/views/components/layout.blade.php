@@ -6,7 +6,7 @@
     <title>Document</title>
 </head>
 <body>
-    @include('layouts.crud')
+    @include('components.crud')
     {{ $slot }}
 </body>
 </html>
