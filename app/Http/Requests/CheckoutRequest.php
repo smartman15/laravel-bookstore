@@ -24,6 +24,9 @@ class CheckoutRequest extends FormRequest
     {
         return [
             //
+            'shipping_address' => ['required', 'string', 'min:10', 'max:500'],
+            'payment_method' => ['required', 'string', 'in:bank_transfer, cod, e_wallet'],
+            'notes' => ['nullable', 'string', 'max:255'],
         ];
     }
 }
