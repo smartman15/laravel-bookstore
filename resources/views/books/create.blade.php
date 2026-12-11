@@ -13,7 +13,6 @@
                 @foreach($categories as $category)
                     <option value="{{ $category->name }}">{{ $category->name }}</option>
                 @endforeach
-                <option value="bruh">bruh</option>
             </select>
         </p>
 
