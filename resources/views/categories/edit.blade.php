@@ -1,5 +1,5 @@
 <x-layout>
-    <form method="POST" action="/categories">
+    <form method="POST" action="/categories/{{ $category->id }}">
         @csrf
         @method('PATCH')
 
