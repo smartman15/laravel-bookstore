@@ -10,6 +10,9 @@
         <p>
             <label for="category">Category: </label>
             <select name="category" id="category">
+                @foreach($categories as $category)
+                    <option value="{{ $category->name }}">{{ $category->name }}</option>
+                @endforeach
                 <option value="bruh">bruh</option>
             </select>
         </p>
