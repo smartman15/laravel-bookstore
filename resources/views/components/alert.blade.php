@@ -1,19 +1,19 @@
 @if (session('success'))
-    <div style="color: green; background-color: #e6ffed; border: 1px solid #b7eb8f; padding: 10px; margin-bottom: 12px; border-radius: 4px;">
+    <div class="mb-6 rounded-xl border border-emerald-300 bg-emerald-50/90 px-4 py-3 text-sm text-emerald-900 shadow-sm">
         {{ session('success') }}
     </div>
 @endif
 
 @if (session('error'))
-    <div style="color: #cf1322; background-color: #fff1f0; border: 1px solid #ffa39e; padding: 10px; margin-bottom: 12px; border-radius: 4px;">
+    <div class="mb-6 rounded-xl border border-red-300 bg-red-50/90 px-4 py-3 text-sm text-red-900 shadow-sm">
         {{ session('error') }}
     </div>
 @endif
 
 @if ($errors->any())
-    <div style="color: #cf1322; background-color: #fff1f0; border: 1px solid #ffa39e; padding: 10px; margin-bottom: 12px; border-radius: 4px;">
-        <strong>{{ __('messages.error_occurred') }}</strong>
-        <ul style="margin: 6px 0 0 18px; padding: 0;">
+    <div class="mb-6 rounded-xl border border-red-300 bg-red-50/90 px-4 py-3 text-sm text-red-900 shadow-sm">
+        <strong class="font-semibold">{{ __('messages.error_occurred') }}</strong>
+        <ul class="mt-1.5 list-disc list-inside space-y-0.5 text-xs">
             @foreach ($errors->all() as $error)
                 <li>{{ $error }}</li>
             @endforeach

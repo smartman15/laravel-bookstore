@@ -1,6 +1,8 @@
 <?php
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Models\Book;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AuthorController;
 use App\Http\Controllers\BookController;
@@ -41,6 +43,19 @@ Route::middleware('auth')->group(function () {
 
 // Admin only routes
 Route::middleware(['auth', 'role:admin'])->group(function () {
+    Route::get('/dashboard', function () {
+        return view('admin.dashboard');
+    })->name('admin.dashboard');
+
+    Route::get('/admin/books', function (Request $request) {
+        $books = Book::with(['category', 'author'])
+            ->when($request->search, fn($q) => $q->where('title', 'like', '%' . $request->search . '%'))
+            ->latest()
+            ->get();
+
+        return view('admin.books.index', compact('books'));
+    })->name('admin.books.index');
+
     Route::get('/books/create', [BookController::class, 'create']);
     Route::post('/books', [BookController::class, 'store']);
     Route::get('/books/{book}/edit', [BookController::class, 'edit']);
