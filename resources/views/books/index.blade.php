@@ -8,11 +8,11 @@
                 {{ $book->price }},
                 {{ $book->stock }}
                 <a href="/books/{{ $book->id }}/edit">Edit</a>
-                <button type="submit" form="delete-form">
+                <button type="submit" form="delete-form{{$loop->index}}">
                     Delete
                 </button>
 
-                <form method="POST" action="/books/{{$book->id}}" id="delete-form">
+                <form method="POST" action="/books/{{$book->id}}" id="delete-form{{$loop->index}}">
                     @csrf 
                     @method('DELETE')
                 </form>
