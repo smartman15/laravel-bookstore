@@ -37,7 +37,26 @@ class BookController extends Controller
      */
     public function store(Request $request)
     {
-        //
+
+        $book = Book::create([
+            'title' => $request->title,
+            'category_id' => $request->category,
+            'author' => $request->author,
+            'price' => $request->price,
+            'stock' => $request->stock,
+            'description' => $request->description
+        ]);
+        // $book = new Book;
+        // $book->title = $request->title;
+        // $book->category_id = $request->category;
+        // $book->author = $request->author;
+        // $book->price = $request->price;
+        // $book->stock = $request->stock;
+        // $book->description = $request->description;
+
+        // $book->save();
+
+        return redirect('/books');
     }
 
     /**
