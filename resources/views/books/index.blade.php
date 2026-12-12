@@ -8,7 +8,14 @@
                 {{ $book->price }},
                 {{ $book->stock }}
                 <a href="/books/{{ $book->id }}/edit">Edit</a>
-                <a href="">Delete</a>
+                <button type="submit" form="delete-form">
+                    Delete
+                </button>
+
+                <form method="POST" action="/books/{{$book->id}}" id="delete-form">
+                    @csrf 
+                    @method('DELETE')
+                </form>
             </div>
         @endforeach
     @else

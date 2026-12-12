@@ -13,6 +13,7 @@ Route::get('/books/create', [BookController::class, 'create']);
 Route::post('/books', [BookController::class, 'store']);
 Route::get('/books/{book}/edit', [BookController::class, 'edit']);
 Route::patch('/books/{book}', [BookController::class, 'update']);
+Route::delete('/books/{book}', [BookController::class, 'destroy']);
 
 
 Route::get('/categories', [CategoryController::class, 'index']);
