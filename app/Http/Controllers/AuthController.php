@@ -26,11 +26,15 @@ class AuthController extends Controller
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
 
-            return redirect()->intended('/')->with('success', __('messages.login_success'));
+            if (Auth::user()->role === 'admin') {
+                return redirect('/dashboard');
+            }
+
+            return redirect('/');
         }
 
         return back()->withErrors([
-            'email' => __('messages.login_failed'),
+            'email' => 'Email atau kata sandi tidak sesuai.',
         ])->onlyInput('email');
     }
 
