@@ -10,6 +10,10 @@ Route::get('/', function () {
 
 Route::get('/books', [BookController::class, 'index']);
 Route::get('/books/create', [BookController::class, 'create']);
+Route::post('/books', [BookController::class, 'store']);
+Route::get('/books/{book}/edit', [BookController::class, 'edit']);
+Route::patch('/books/{book}', [BookController::class, 'update']);
+
 
 Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/categories/create', [CategoryController::class, 'create']);

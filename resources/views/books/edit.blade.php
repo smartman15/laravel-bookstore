@@ -1,5 +1,5 @@
 <x-layout>
-    <form method="POST" action="/books">
+    <form method="POST" action="/books/{{$book->id}}">
         @csrf
         @method('PATCH')
 

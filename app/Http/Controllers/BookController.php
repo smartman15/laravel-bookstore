@@ -72,7 +72,11 @@ class BookController extends Controller
      */
     public function edit(Book $book)
     {
-        //
+        $categories = Category::all();
+        return view('books.edit', [
+            'book' => $book,
+            'categories' => $categories
+        ]);
     }
 
     /**
@@ -80,7 +84,16 @@ class BookController extends Controller
      */
     public function update(Request $request, Book $book)
     {
-        //
+        $book->title = $request->title;
+        $book->category_id = $request->category;
+        $book->author = $request->author;
+        $book->price = $request->price;
+        $book->stock = $request->stock;
+        $book->description = $request->description;
+
+        $book->save();
+
+        return redirect('/books');
     }
 
     /**
