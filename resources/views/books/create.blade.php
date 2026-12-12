@@ -11,7 +11,7 @@
             <label for="category">Category: </label>
             <select name="category" id="category">
                 @foreach($categories as $category)
-                    <option value="{{ $category->name }}">{{ $category->name }}</option>
+                    <option value="{{ $category->id }}">{{ $category->name }}</option>
                 @endforeach
             </select>
         </p>
@@ -23,17 +23,19 @@
 
         <p>
             <label for="price">Price: </label>
-            <input type="number">
+            <input type="number" id="price" name="price">
         </p>
 
         <p>
             <label for="stock">Stock: </label>
-            <input type="number">
+            <input type="number" id="stock" name="stock">
         </p>
 
         <p>
             <label for="description">Description: </label>
             <textarea name="description" id="description">This book is very cool, bla bla bla... </textarea>
         </p>
+
+        <button type="submit">Submit</button>
     </form>
 </x-layout>
