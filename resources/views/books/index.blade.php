@@ -1,7 +1,11 @@
 <x-layout>
+    <a href="/books/create">Create a book</a>
     @if(count($books))
         @foreach($books as $book)
-            <div>{{ $book->title }}</div>
+            <div>{{ $book->title }}
+                <a href="/books/{{ $book->id }}/edit">Edit</a>
+                <a href="">Delete</a>
+            </div>
         @endforeach
     @else
     <div>No books yet. <a href="/books/create">Add one.</a></div>
