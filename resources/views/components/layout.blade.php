@@ -7,6 +7,9 @@
 </head>
 <body>
     @include('components.crud')
+
+    <x-alert />
+
     {{ $slot }}
 </body>
 </html>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class CategoryController extends Controller
 {
@@ -31,11 +32,15 @@ class CategoryController extends Controller
      */
     public function store(Request $request)
     {
-        $category = new Category;
-        $category->name = $request->name;
-        $category->save();
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255', 'unique:categories,name'],
+        ]);
 
-        return redirect('/categories');
+        Category::create([
+            'name' => $validated['name'],
+        ]);
+
+        return redirect('/categories')->with('success', __('messages.created_success'));
     }
 
     /**
@@ -61,10 +66,15 @@ class CategoryController extends Controller
      */
     public function update(Request $request, Category $category)
     {
-        $category->name = $request->name;
-        $category->save();
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255', Rule::unique('categories', 'name')->ignore($category->id)],
+        ]);
 
-        return redirect('/categories');
+        $category->update([
+            'name' => $validated['name'],
+        ]);
+
+        return redirect('/categories')->with('success', __('messages.updated_success'));
     }
 
     /**
@@ -72,6 +82,12 @@ class CategoryController extends Controller
      */
     public function destroy(Category $category)
     {
-        //
+        if ($category->books()->exists()) {
+            return redirect('/categories')->with('error', __('messages.category_has_books'));
+        }
+
+        $category->delete();
+
+        return redirect('/categories')->with('success', __('messages.deleted_success'));
     }
 }

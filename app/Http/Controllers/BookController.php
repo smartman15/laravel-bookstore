@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Author;
 use App\Models\Book;
 use App\Models\Category;
 use Illuminate\Http\Request;
@@ -26,9 +27,11 @@ class BookController extends Controller
     public function create()
     {
         $categories = Category::all();
+        $authors = Author::all();
 
         return view('books.create', [
-            'categories' => $categories
+            'categories' => $categories,
+            'authors' => $authors,
         ]);
     }
 
@@ -37,26 +40,31 @@ class BookController extends Controller
      */
     public function store(Request $request)
     {
-
-        $book = Book::create([
-            'title' => $request->title,
-            'category_id' => $request->category,
-            'author' => $request->author,
-            'price' => $request->price,
-            'stock' => $request->stock,
-            'description' => $request->description
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'category' => ['required', 'exists:categories,id'],
+            'author_id' => ['nullable', 'exists:authors,id'],
+            'author' => ['required_without:author_id', 'nullable', 'string', 'max:255'],
+            'price' => ['required', 'integer', 'min:0'],
+            'stock' => ['required', 'integer', 'min:0'],
+            'description' => ['required', 'string'],
         ]);
-        // $book = new Book;
-        // $book->title = $request->title;
-        // $book->category_id = $request->category;
-        // $book->author = $request->author;
-        // $book->price = $request->price;
-        // $book->stock = $request->stock;
-        // $book->description = $request->description;
 
-        // $book->save();
+        $authorName = ! empty($validated['author_id'])
+            ? Author::find($validated['author_id'])->name
+            : $validated['author'];
 
-        return redirect('/books');
+        Book::create([
+            'title' => $validated['title'],
+            'category_id' => $validated['category'],
+            'author_id' => $validated['author_id'] ?? null,
+            'author' => $authorName,
+            'price' => $validated['price'],
+            'stock' => $validated['stock'],
+            'description' => $validated['description'],
+        ]);
+
+        return redirect('/books')->with('success', __('messages.created_success'));
     }
 
     /**
@@ -64,7 +72,11 @@ class BookController extends Controller
      */
     public function show(Book $book)
     {
-        //
+        $book->load(['category', 'author', 'reviews.user']);
+
+        return view('books.show', [
+            'book' => $book,
+        ]);
     }
 
     /**
@@ -73,9 +85,12 @@ class BookController extends Controller
     public function edit(Book $book)
     {
         $categories = Category::all();
+        $authors = Author::all();
+
         return view('books.edit', [
             'book' => $book,
-            'categories' => $categories
+            'categories' => $categories,
+            'authors' => $authors,
         ]);
     }
 
@@ -84,16 +99,31 @@ class BookController extends Controller
      */
     public function update(Request $request, Book $book)
     {
-        $book->title = $request->title;
-        $book->category_id = $request->category;
-        $book->author = $request->author;
-        $book->price = $request->price;
-        $book->stock = $request->stock;
-        $book->description = $request->description;
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'category' => ['required', 'exists:categories,id'],
+            'author_id' => ['nullable', 'exists:authors,id'],
+            'author' => ['required_without:author_id', 'nullable', 'string', 'max:255'],
+            'price' => ['required', 'integer', 'min:0'],
+            'stock' => ['required', 'integer', 'min:0'],
+            'description' => ['required', 'string'],
+        ]);
 
-        $book->save();
+        $authorName = ! empty($validated['author_id'])
+            ? Author::find($validated['author_id'])->name
+            : $validated['author'];
 
-        return redirect('/books');
+        $book->update([
+            'title' => $validated['title'],
+            'category_id' => $validated['category'],
+            'author_id' => $validated['author_id'] ?? null,
+            'author' => $authorName,
+            'price' => $validated['price'],
+            'stock' => $validated['stock'],
+            'description' => $validated['description'],
+        ]);
+
+        return redirect('/books')->with('success', __('messages.updated_success'));
     }
 
     /**
