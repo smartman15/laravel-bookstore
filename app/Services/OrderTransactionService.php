@@ -77,10 +77,13 @@ class OrderTransactionService
                 $book->decrement('stock', $quantity);
             }
 
+            $shippingCost = 15000;
+            $grandTotal = $totalPrice + $shippingCost;
+
             $order = Order::query()->create([
                 'user_id' => $user->id,
                 'order_code' => $this->generateOrderCode(),
-                'total_price' => $totalPrice,
+                'total_price' => $grandTotal,
                 'status' => 'pending',
                 'shipping_address' => $data['shipping_address'],
                 'payment_method' => $data['payment_method'],

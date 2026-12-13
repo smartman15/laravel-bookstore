@@ -1,13 +1,14 @@
-@props(['book', 'index' => 0])
+@props(['book', 'index' => null])
 
 @php
     $isEn = app()->getLocale() === 'en';
+    $effectiveIndex = $index ?? max(0, ($book->id ?? 1) - 1);
     $coverBackdrops = ['#D8D6C4', '#C9DBC6', '#E5DCBE', '#E8D0C8'];
-    $backdrop = $coverBackdrops[$index % count($coverBackdrops)];
+    $backdrop = $coverBackdrops[$effectiveIndex % count($coverBackdrops)];
     $authorName = is_object($book->author) ? $book->author->name : ($book->author ?? '-');
     $categoryName = is_object($book->category) ? $book->category->name : ($book->category ?? 'FIKSI');
-    $codeNumber = $book->code ?? str_pad($index + 1, 2, '0', STR_PAD_LEFT);
-    $theme = $book->theme ?? ['plum', 'forest', 'amber', 'terracotta'][$index % 4];
+    $codeNumber = $book->code ?? str_pad($effectiveIndex + 1, 2, '0', STR_PAD_LEFT);
+    $theme = $book->theme ?? ['plum', 'forest', 'amber', 'terracotta'][$effectiveIndex % 4];
 @endphp
 
 <article class="group bg-white rounded-xl border border-[#D8D6C4]/90 overflow-hidden flex flex-col shadow-[0_1px_3px_rgba(38,59,44,0.05)] hover:shadow-md transition duration-200">

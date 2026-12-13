@@ -31,6 +31,9 @@
 
     @php
         $isEn = app()->getLocale() === 'en';
+        $cartCount = (auth()->check() && auth()->user()->role === 'customer')
+            ? \App\Models\CartItem::where('user_id', auth()->id())->sum('quantity')
+            : 0;
     @endphp
 
     <!-- ================= NAVBAR GLOBAL (#FAF7F0) ================= -->
@@ -60,13 +63,9 @@
                         </a>
                         @auth
                             @if(auth()->user()->role === 'admin')
-                                <a href="{{ url('/categories') }}"
-                                   class="{{ request()->is('categories*') ? 'text-[#142318] font-bold' : 'text-[#586B56] font-medium hover:text-[#142318]' }} transition">
-                                    {{ $isEn ? 'Categories' : 'Kategori' }}
-                                </a>
-                                <a href="{{ url('/authors') }}"
-                                   class="{{ request()->is('authors*') ? 'text-[#142318] font-bold' : 'text-[#586B56] font-medium hover:text-[#142318]' }} transition">
-                                    {{ $isEn ? 'Authors' : 'Penulis' }}
+                                <a href="{{ url('/dashboard') }}"
+                                   class="{{ request()->is('dashboard*') ? 'text-[#142318] font-bold' : 'text-[#586B56] font-medium hover:text-[#142318]' }} transition">
+                                    Dashboard
                                 </a>
                             @endif
                         @endauth
@@ -87,39 +86,82 @@
                     </div>
                 </form>
 
-                <!-- Kanan: Keranjang, Masuk, ID / EN -->
+                <!-- Kanan: Keranjang, Akun Saya / Masuk, ID / EN -->
                 <div class="hidden md:flex items-center gap-5 text-[13px] shrink-0">
-                    <a href="{{ Route::has('cart.index') ? route('cart.index') : url('/cart') }}"
-                       class="flex items-center gap-1.5 {{ request()->is('cart*') ? 'text-[#142318] font-bold' : 'text-[#586B56] font-medium hover:text-[#142318]' }} transition">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
-                        </svg>
-                        <span>{{ $isEn ? 'Cart' : 'Keranjang' }}</span>
-                        <span class="inline-flex items-center justify-center w-4 h-4 text-[10px] font-semibold rounded-full bg-[#24533D] text-white">
-                            {{ session('cart') ? count(session('cart')) : 0 }}
-                        </span>
-                    </a>
-
                     @guest
+                        <a href="{{ route('login') }}"
+                           class="flex items-center gap-1.5 text-[#586B56] font-medium hover:text-[#142318] transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                            </svg>
+                            <span>{{ $isEn ? 'Cart' : 'Keranjang' }}</span>
+                        </a>
+
                         <a href="{{ route('login') }}"
                            class="{{ request()->is('login') ? 'text-[#142318] font-bold' : 'text-[#586B56] font-medium hover:text-[#142318]' }} transition">
                             {{ $isEn ? 'Sign In' : 'Masuk' }}
                         </a>
                     @else
-                        <div class="flex items-center gap-3 font-medium">
-                            <span class="text-xs text-[#586B56]">
-                                {{ auth()->user()->name }}
-                                @if(auth()->user()->role === 'admin')
-                                    <span class="ml-1 px-1.5 py-0.5 text-[10px] font-bold uppercase rounded bg-[#C9DBC6] text-[#263B2C]">Admin</span>
+                        @if(auth()->user()->role === 'customer')
+                            <!-- Link Keranjang + Badge Jumlah Asli -->
+                            <a href="{{ route('cart.index') }}"
+                               class="flex items-center gap-1.5 {{ request()->is('cart*') ? 'text-[#142318] font-bold' : 'text-[#586B56] font-medium hover:text-[#142318]' }} transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                                </svg>
+                                <span>{{ $isEn ? 'Cart' : 'Keranjang' }}</span>
+                                @if($cartCount > 0)
+                                    <span class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold rounded-full bg-[#24533D] text-white">
+                                        {{ $cartCount }}
+                                    </span>
                                 @endif
-                            </span>
-                            <form method="POST" action="{{ route('logout') }}" class="inline">
-                                @csrf
-                                <button type="submit" class="text-xs text-[#586B56] hover:text-red-700 transition">
-                                    {{ $isEn ? 'Logout' : 'Keluar' }}
+                            </a>
+
+                            <!-- Dropdown Akun Saya -->
+                            <div class="relative" x-data="{ accountOpen: false }" @click.outside="accountOpen = false">
+                                <button type="button"
+                                        @click="accountOpen = !accountOpen"
+                                        class="inline-flex items-center gap-1 {{ request()->is('orders*') ? 'text-[#142318] font-bold' : 'text-[#586B56] font-medium hover:text-[#142318]' }} transition">
+                                    <span>{{ $isEn ? 'My Account' : 'Akun saya' }}</span>
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                                    </svg>
                                 </button>
-                            </form>
-                        </div>
+
+                                <div x-show="accountOpen"
+                                     x-transition
+                                     style="display: none;"
+                                     class="absolute right-0 mt-2.5 w-48 bg-[#FDFBF7] border border-[#D8D6C4] rounded-xl shadow-md py-1.5 z-50">
+                                    <div class="px-3.5 py-2 border-b border-[#EDE9D9]">
+                                        <p class="text-xs font-bold text-[#263B2C] truncate">{{ auth()->user()->name }}</p>
+                                        <p class="text-[10px] text-[#586B56] truncate">{{ auth()->user()->email }}</p>
+                                    </div>
+                                    <a href="{{ route('orders.index') }}"
+                                       class="block px-3.5 py-2 text-xs text-[#263B2C] hover:bg-[#F5F1E6] transition">
+                                        {{ $isEn ? 'My Orders' : 'Pesanan saya' }}
+                                    </a>
+                                    <form method="POST" action="{{ route('logout') }}" class="border-t border-[#EDE9D9] mt-1 pt-1">
+                                        @csrf
+                                        <button type="submit" class="w-full text-left px-3.5 py-2 text-xs text-[#8E352E] hover:bg-[#F3D8D6]/50 transition">
+                                            {{ $isEn ? 'Logout' : 'Keluar' }}
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        @else
+                            <div class="flex items-center gap-3 font-medium">
+                                <span class="text-xs text-[#586B56]">
+                                    {{ auth()->user()->name }}
+                                    <span class="ml-1 px-1.5 py-0.5 text-[10px] font-bold uppercase rounded bg-[#C9DBC6] text-[#263B2C]">Admin</span>
+                                </span>
+                                <form method="POST" action="{{ route('logout') }}" class="inline">
+                                    @csrf
+                                    <button type="submit" class="text-xs text-[#586B56] hover:text-red-700 transition">
+                                        {{ $isEn ? 'Logout' : 'Keluar' }}
+                                    </button>
+                                </form>
+                            </div>
+                        @endif
                     @endguest
 
                     <!-- ID / EN Switcher -->
@@ -132,13 +174,16 @@
 
                 <!-- Tombol Mobile (HP) -->
                 <div class="md:hidden flex items-center gap-3">
-                    <a href="{{ Route::has('cart.index') ? route('cart.index') : url('/cart') }}" class="relative {{ request()->is('cart*') ? 'text-[#142318]' : 'text-[#586B56]' }}">
+                    <a href="{{ auth()->check() && auth()->user()->role === 'customer' ? route('cart.index') : route('login') }}"
+                       class="relative {{ request()->is('cart*') ? 'text-[#142318]' : 'text-[#586B56]' }}">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
                         </svg>
-                        <span class="absolute -top-1.5 -right-2 w-4 h-4 text-[10px] font-semibold rounded-full bg-[#24533D] text-white flex items-center justify-center">
-                            {{ session('cart') ? count(session('cart')) : 0 }}
-                        </span>
+                        @if($cartCount > 0)
+                            <span class="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 text-[10px] font-semibold rounded-full bg-[#24533D] text-white flex items-center justify-center">
+                                {{ $cartCount }}
+                            </span>
+                        @endif
                     </a>
                     <button @click="mobileMenuOpen = !mobileMenuOpen" class="p-1.5 rounded-lg border border-[#D8D6C4] bg-[#EDE9D9] text-[#263B2C]" aria-label="Menu">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -151,7 +196,7 @@
         </div>
 
         <!-- Dropdown Menu Mobile -->
-        <div x-show="mobileMenuOpen" x-transition class="md:hidden bg-[#FAF7F0] border-t border-[#D8D6C4] px-4 pt-3 pb-5 space-y-3">
+        <div x-show="mobileMenuOpen" x-transition style="display: none;" class="md:hidden bg-[#FAF7F0] border-t border-[#D8D6C4] px-4 pt-3 pb-5 space-y-3">
             <form action="{{ url('/books') }}" method="GET">
                 <input type="text" name="search" value="{{ request('search') }}"
                        placeholder="{{ $isEn ? 'Search title, author, or ISBN...' : 'Cari judul, penulis, atau ISBN...' }}"
@@ -162,9 +207,12 @@
                 <a href="{{ url('/') }}" class="py-1 {{ request()->is('/') ? 'text-[#142318] font-bold' : 'text-[#586B56] font-medium' }}">{{ $isEn ? 'Home' : 'Beranda' }}</a>
                 <a href="{{ url('/books') }}" class="py-1 {{ request()->is('books*') ? 'text-[#142318] font-bold' : 'text-[#586B56] font-medium' }}">{{ $isEn ? 'Catalog' : 'Katalog' }}</a>
                 @auth
-                    @if(auth()->user()->role === 'admin')
-                        <a href="{{ url('/categories') }}" class="py-1 {{ request()->is('categories*') ? 'text-[#142318] font-bold' : 'text-[#586B56] font-medium' }}">{{ $isEn ? 'Categories' : 'Kategori' }}</a>
-                        <a href="{{ url('/authors') }}" class="py-1 {{ request()->is('authors*') ? 'text-[#142318] font-bold' : 'text-[#586B56] font-medium' }}">{{ $isEn ? 'Authors' : 'Penulis' }}</a>
+                    @if(auth()->user()->role === 'customer')
+                        <a href="{{ route('orders.index') }}" class="py-1 {{ request()->is('orders*') ? 'text-[#142318] font-bold' : 'text-[#586B56] font-medium' }}">
+                            {{ $isEn ? 'My Orders' : 'Pesanan saya' }}
+                        </a>
+                    @elseif(auth()->user()->role === 'admin')
+                        <a href="{{ url('/dashboard') }}" class="py-1 text-[#586B56] font-medium">Dashboard Admin</a>
                     @endif
                 @endauth
             </div>
@@ -234,6 +282,11 @@
                     <div>
                         <h4 class="text-[10px] font-bold tracking-widest uppercase text-[#59685A] mb-3">BANTUAN</h4>
                         <ul class="space-y-2 text-xs text-[#263B2C] font-medium">
+                            @auth
+                                @if(auth()->user()->role === 'customer')
+                                    <li><a href="{{ route('orders.index') }}" class="hover:text-[#24533D] transition">Pesanan saya</a></li>
+                                @endif
+                            @endauth
                             <li><a href="#" class="hover:text-[#24533D] transition">Pengiriman & retur</a></li>
                             <li><a href="#" class="hover:text-[#24533D] transition">Hubungi kami</a></li>
                         </ul>
@@ -248,4 +301,4 @@
     </footer>
 
 </body>
-</html>
+</html> 

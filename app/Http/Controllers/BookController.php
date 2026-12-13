@@ -9,21 +9,27 @@ use Illuminate\Http\Request;
 
 class BookController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request)
     {
-        $books = Book::all();
-        // dd($books);
+        $books = Book::with(['category', 'author', 'reviews'])
+            ->when($request->search, function ($query, $search) {
+                $query->where('title', 'like', "%{$search}%")
+                      ->orWhere('author', 'like', "%{$search}%");
+            })
+            ->when($request->category, function ($query, $category) {
+                $query->where('category_id', $category);
+            })
+            ->latest()
+            ->get();
+
+        $categories = Category::all();
+
         return view('books.index', [
-            'books' => $books
+            'books' => $books,
+            'categories' => $categories,
         ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         $categories = Category::all();
@@ -35,9 +41,6 @@ class BookController extends Controller
         ]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -64,12 +67,9 @@ class BookController extends Controller
             'description' => $validated['description'],
         ]);
 
-        return redirect('/books')->with('success', __('messages.created_success'));
+        return redirect()->route('admin.books.index')->with('success', __('messages.created_success'));
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(Book $book)
     {
         $book->load(['category', 'author', 'reviews.user']);
@@ -79,9 +79,6 @@ class BookController extends Controller
         ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Book $book)
     {
         $categories = Category::all();
@@ -94,9 +91,6 @@ class BookController extends Controller
         ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, Book $book)
     {
         $validated = $request->validate([
@@ -123,16 +117,13 @@ class BookController extends Controller
             'description' => $validated['description'],
         ]);
 
-        return redirect('/books')->with('success', __('messages.updated_success'));
+        return redirect()->route('admin.books.index')->with('success', __('messages.updated_success'));
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Book $book)
     {
         $book->delete();
 
-        return redirect('/books');
+        return redirect()->route('admin.books.index')->with('success', __('messages.deleted_success'));
     }
 }

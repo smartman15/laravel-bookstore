@@ -1,58 +1,191 @@
-<x-layout>
-    <h1>{{ __('messages.edit_book') }}</h1>
+<x-admin-layout title="Edit Buku — RuangBaca" breadcrumb="Buku">
 
-    <form method="POST" action="/books/{{$book->id}}">
-        @csrf
-        @method('PATCH')
+    @php
+        $isEn = app()->getLocale() === 'en';
+        $currentAuthorId = old('author_id', $book->author_id);
+        $currentAuthorName = is_object($book->author) ? $book->author->name : ($book->author ?? '');
+    @endphp
 
-        <p>
-            <label for="title">{{ __('messages.title') }}: </label>
-            <input type="text" id="title" name="title" value="{{ old('title', $book->title) }}" required>
+    <!-- Header Judul -->
+    <div class="mb-6">
+        <span class="block text-[10px] font-bold uppercase tracking-[0.14em] text-[#586B56] mb-1.5">
+            {{ $isEn ? 'BOOKS / EDIT DATA' : 'BUKU / EDIT DATA' }}
+        </span>
+        <h1 class="font-serif text-3xl sm:text-4xl font-bold text-[#263B2C] tracking-tight">
+            {{ $isEn ? 'Edit book' : 'Edit buku' }}
+        </h1>
+        <p class="text-xs sm:text-sm text-[#586B56] mt-1">
+            {{ $isEn ? 'Update book details. Fields marked with * are required.' : 'Perbarui data buku. Kolom bertanda * wajib diisi.' }}
         </p>
+    </div>
 
-        <p>
-            <label for="category">{{ __('messages.category') }}: </label>
-            <select name="category" id="category" required>
-                @foreach($categories as $category)
-                    <option value="{{ $category->id }}" {{ old('category', $book->category_id) == $category->id ? 'selected' : '' }}>
-                        {{ $category->name }}
-                    </option>
-                @endforeach
-            </select>
-        </p>
+    <!-- Banner Error Validasi -->
+    @if($errors->any())
+        <div class="mb-6 bg-[#F3D8D6] border border-[#E5B8B4] text-[#8E352E] px-5 py-3.5 rounded-xl text-xs">
+            <p class="font-bold">{{ $isEn ? 'Changes have not been saved.' : 'Perubahan belum disimpan.' }}</p>
+            <p class="mt-0.5">{{ $errors->first() }}</p>
+        </div>
+    @endif
 
-        <p>
-            <label for="author_id">{{ __('messages.authors') }}: </label>
-            <select name="author_id" id="author_id">
-                <option value="">{{ __('messages.select_author_optional') }}</option>
-                @foreach($authors as $author)
-                    <option value="{{ $author->id }}" {{ old('author_id', $book->author_id) == $author->id ? 'selected' : '' }}>
-                        {{ $author->name }}
-                    </option>
-                @endforeach
-            </select>
-        </p>
+    <!-- Card Form -->
+    <div class="bg-[#FDFBF7] border border-[#D8D6C4] rounded-2xl p-6 sm:p-8 shadow-[0_2px_10px_rgba(38,59,44,0.03)]">
+        <form method="POST" action="{{ route('books.update', $book) }}" enctype="multipart/form-data" class="space-y-5">
+            @csrf
+            @method('PUT')
 
-        <p>
-            <label for="author">{{ __('messages.author_manual_hint') }}: </label>
-            <input type="text" id="author" name="author" value="{{ old('author', $book->getRawOriginal('author')) }}">
-        </p>
+            <!-- Baris 1: Judul Buku & Kategori -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                    <label for="title" class="block text-xs font-semibold text-[#263B2C] mb-1.5">
+                        {{ $isEn ? 'Book title' : 'Judul buku' }} <span class="text-[#8E352E]">*</span>
+                    </label>
+                    <input id="title" type="text" name="title" value="{{ old('title', $book->title) }}" required
+                           class="w-full px-3.5 py-2.5 text-xs bg-white rounded-lg text-[#263B2C] border transition focus:outline-none
+                           {{ $errors->has('title') ? 'border-[#8E352E] text-[#8E352E] focus:border-[#8E352E]' : 'border-[#D8D6C4] focus:border-[#24533D]' }}">
+                    @error('title')
+                        <p class="text-[11px] font-medium text-[#8E352E] mt-1.5">{{ $message }}</p>
+                    @enderror
+                </div>
 
-        <p>
-            <label for="price">{{ __('messages.price') }}: </label>
-            <input type="number" id="price" name="price" value="{{ old('price', $book->price) }}" min="0" required>
-        </p>
+                <div>
+                    <label for="category" class="block text-xs font-semibold text-[#263B2C] mb-1.5">
+                        {{ $isEn ? 'Category' : 'Kategori' }} <span class="text-[#8E352E]">*</span>
+                    </label>
+                    <select id="category" name="category" required
+                            class="w-full px-3.5 py-2.5 text-xs bg-white rounded-lg text-[#263B2C] border transition focus:outline-none
+                            {{ $errors->has('category') ? 'border-[#8E352E] focus:border-[#8E352E]' : 'border-[#D8D6C4] focus:border-[#24533D]' }}">
+                        @foreach($categories as $category)
+                            <option value="{{ $category->id }}"
+                                {{ (string) old('category', $book->category_id) === (string) $category->id ? 'selected' : '' }}>
+                                {{ $category->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('category')
+                        <p class="text-[11px] font-medium text-[#8E352E] mt-1.5">{{ $message }}</p>
+                    @enderror
+                </div>
+            </div>
 
-        <p>
-            <label for="stock">{{ __('messages.stock') }}: </label>
-            <input type="number" id="stock" name="stock" value="{{ old('stock', $book->stock) }}" min="0" required>
-        </p>
+            <!-- Baris 2: Penulis & Penerbit -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                    <label for="author_id" class="block text-xs font-semibold text-[#263B2C] mb-1.5">
+                        {{ $isEn ? 'Author' : 'Penulis' }} <span class="text-[#8E352E]">*</span>
+                    </label>
+                    @if(isset($authors) && $authors->count() > 0)
+                        <select id="author_id" name="author_id" required
+                                class="w-full px-3.5 py-2.5 text-xs bg-white rounded-lg text-[#263B2C] border transition focus:outline-none
+                                {{ $errors->has('author_id') || $errors->has('author') ? 'border-[#8E352E] focus:border-[#8E352E]' : 'border-[#D8D6C4] focus:border-[#24533D]' }}">
+                            @foreach($authors as $author)
+                                <option value="{{ $author->id }}"
+                                    {{ ((string) $currentAuthorId === (string) $author->id || (!$currentAuthorId && $currentAuthorName === $author->name)) ? 'selected' : '' }}>
+                                    {{ $author->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    @else
+                        <input id="author" type="text" name="author" value="{{ old('author', $currentAuthorName) }}" required
+                               class="w-full px-3.5 py-2.5 text-xs bg-white rounded-lg text-[#263B2C] border border-[#D8D6C4] focus:outline-none focus:border-[#24533D] transition">
+                    @endif
+                    @error('author_id')
+                        <p class="text-[11px] font-medium text-[#8E352E] mt-1.5">{{ $message }}</p>
+                    @enderror
+                    @error('author')
+                        <p class="text-[11px] font-medium text-[#8E352E] mt-1.5">{{ $message }}</p>
+                    @enderror
+                </div>
 
-        <p>
-            <label for="description">{{ __('messages.description') }}: </label>
-            <textarea name="description" id="description" required>{{ old('description', $book->description) }}</textarea>
-        </p>
+                <div>
+                    <label for="publisher" class="block text-xs font-semibold text-[#263B2C] mb-1.5">
+                        {{ $isEn ? 'Publisher' : 'Penerbit' }} <span class="text-[#8E352E]">*</span>
+                    </label>
+                    <select id="publisher" name="publisher"
+                            class="w-full px-3.5 py-2.5 text-xs bg-white rounded-lg text-[#263B2C] border border-[#D8D6C4] focus:outline-none focus:border-[#24533D] transition">
+                        @php $pub = old('publisher', $book->publisher ?? 'Ruang Aksara'); @endphp
+                        <option value="Ruang Aksara" {{ $pub === 'Ruang Aksara' ? 'selected' : '' }}>Ruang Aksara</option>
+                        <option value="Pustaka Senja" {{ $pub === 'Pustaka Senja' ? 'selected' : '' }}>Pustaka Senja</option>
+                        <option value="Gramedia Pustaka" {{ $pub === 'Gramedia Pustaka' ? 'selected' : '' }}>Gramedia Pustaka</option>
+                    </select>
+                </div>
+            </div>
 
-        <button type="submit">{{ __('messages.update') }}</button>
-    </form>
-</x-layout>
+            <!-- Baris 3: Harga & Stok -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                    <label for="price" class="block text-xs font-semibold text-[#263B2C] mb-1.5">
+                        {{ $isEn ? 'Price (Rp)' : 'Harga (Rp)' }} <span class="text-[#8E352E]">*</span>
+                    </label>
+                    <input id="price" type="number" name="price" value="{{ old('price', $book->price) }}" required
+                           class="w-full px-3.5 py-2.5 text-xs bg-white rounded-lg border transition focus:outline-none
+                           {{ $errors->has('price') ? 'border-[#8E352E] text-[#8E352E] focus:border-[#8E352E]' : 'border-[#D8D6C4] text-[#263B2C] focus:border-[#24533D]' }}">
+                    @error('price')
+                        <p class="text-[11px] font-medium text-[#8E352E] mt-1.5">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="stock" class="block text-xs font-semibold text-[#263B2C] mb-1.5">
+                        {{ $isEn ? 'Stock' : 'Stok' }} <span class="text-[#8E352E]">*</span>
+                    </label>
+                    <input id="stock" type="number" name="stock" value="{{ old('stock', $book->stock) }}" required
+                           class="w-full px-3.5 py-2.5 text-xs bg-white rounded-lg border transition focus:outline-none
+                           {{ $errors->has('stock') ? 'border-[#8E352E] text-[#8E352E] focus:border-[#8E352E]' : 'border-[#D8D6C4] text-[#263B2C] focus:border-[#24533D]' }}">
+                    @error('stock')
+                        <p class="text-[11px] font-medium text-[#8E352E] mt-1.5">{{ $message }}</p>
+                    @enderror
+                </div>
+            </div>
+
+            <!-- Baris 4: Sinopsis -->
+            <div>
+                <label for="description" class="block text-xs font-semibold text-[#263B2C] mb-1.5">
+                    {{ $isEn ? 'Synopsis' : 'Sinopsis' }} <span class="text-[#8E352E]">*</span>
+                </label>
+                <textarea id="description" name="description" rows="2" required
+                          class="w-full px-3.5 py-2.5 text-xs bg-white rounded-lg text-[#263B2C] border transition focus:outline-none
+                          {{ $errors->has('description') ? 'border-[#8E352E] focus:border-[#8E352E]' : 'border-[#D8D6C4] focus:border-[#24533D]' }}">{{ old('description', $book->description) }}</textarea>
+                @error('description')
+                    <p class="text-[11px] font-medium text-[#8E352E] mt-1.5">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <!-- Baris 5: ISBN & Sampul Buku -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                    <label for="isbn" class="block text-xs font-semibold text-[#263B2C] mb-1.5">
+                        ISBN <span class="text-[#8E352E]">*</span>
+                    </label>
+                    <input id="isbn" type="text" name="isbn" value="{{ old('isbn', $book->isbn ?? '978-623-90000-1-2') }}"
+                           class="w-full px-3.5 py-2.5 text-xs bg-white rounded-lg text-[#263B2C] border border-[#D8D6C4] focus:outline-none focus:border-[#24533D] transition">
+                </div>
+
+                <div>
+                    <label for="cover" class="block text-xs font-semibold text-[#263B2C] mb-1.5">
+                        {{ $isEn ? 'Book cover' : 'Sampul buku' }}
+                    </label>
+                    <label for="cover"
+                           class="flex items-center justify-between w-full px-3.5 py-2.5 text-xs bg-white border border-[#D8D6C4] hover:border-[#24533D] rounded-lg text-[#586B56] cursor-pointer transition">
+                        <span id="cover-label">{{ $isEn ? 'Choose file · JPG / PNG, max 2 MB' : 'Pilih berkas · JPG / PNG, maks. 2 MB' }}</span>
+                        <input id="cover" type="file" name="cover" accept="image/png,image/jpeg" class="hidden"
+                               onchange="document.getElementById('cover-label').textContent = this.files[0]?.name || '{{ $isEn ? 'Choose file · JPG / PNG, max 2 MB' : 'Pilih berkas · JPG / PNG, maks. 2 MB' }}'">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Tombol Bawah -->
+            <div class="pt-3 flex items-center justify-between gap-3">
+                <a href="{{ route('admin.books.index') }}"
+                   class="px-4 py-2 rounded-lg border border-[#D8D6C4] bg-white hover:bg-[#F5F1E6] text-[#263B2C] text-xs font-semibold transition">
+                    {{ $isEn ? 'Cancel' : 'Batal' }}
+                </a>
+
+                <button type="submit"
+                        class="bg-[#24533D] hover:bg-[#142318] text-white text-xs font-semibold px-5 py-2.5 rounded-lg transition shadow-xs">
+                    {{ $isEn ? 'Save changes' : 'Simpan perubahan' }}
+                </button>
+            </div>
+        </form>
+    </div>
+
+</x-admin-layout>

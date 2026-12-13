@@ -56,7 +56,7 @@ class OrderController extends Controller
             $order = $this->transactionService->checkout($user, $cartItems, $request->validated());
 
             return redirect()
-                ->route('orders.show', $order)
+                ->route('orders.success', $order)
                 ->with('success', __('Pesanan berhasil dibuat.'));
         } catch (Throwable $e) {
             return back()
@@ -65,13 +65,24 @@ class OrderController extends Controller
         }
     }
 
+    public function success(Request $request, Order $order)
+    {
+        if ($order->user_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        $order->load(['user', 'items.book']);
+
+        return view('orders.success', compact('order'));
+    }
+
     public function show(Request $request, Order $order)
     {
         if ($order->user_id !== $request->user()->id) {
             abort(403);
         }
 
-        $order->load('items.book');
+        $order->load(['user', 'items.book.author']);
 
         return view('orders.show', compact('order'));
     }

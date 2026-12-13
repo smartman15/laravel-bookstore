@@ -1,133 +1,88 @@
 <?php
 
-namespace App\Services;
+namespace App\Http\Controllers;
 
+use App\Http\Requests\CartItemRequest;
 use App\Models\Book;
-use App\Models\Order;
-use App\Models\OrderItem;
-use App\Models\User;
-use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
-use RuntimeException;
+use App\Models\CartItem;
+use App\Services\OrderTransactionService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
-class OrderTransactionService
+class CartController extends Controller
 {
-    public const ALLOWED_STATUSES = [
-        'pending',
-        'paid',
-        'shipped',
-        'completed',
-        'cancelled',
-    ];
+    public function __construct(
+        private readonly OrderTransactionService $transactionService
+    ) {}
 
-    public function calculateCartTotal(Collection $cartItems): int
+    public function index(Request $request)
     {
-        return (int) $cartItems->sum(function ($item) {
-            $price = (int) ($item->book->price ?? 0);
-            $qty = (int) ($item->quantity ?? 0);
+        $cartItems = CartItem::query()
+            ->with('book.author')
+            ->where('user_id', $request->user()->id)
+            ->latest()
+            ->get();
 
-            return $price * $qty;
-        });
+        $totalPrice = $this->transactionService->calculateCartTotal($cartItems);
+
+        return view('cart.index', compact('cartItems', 'totalPrice'));
     }
 
-    public function generateOrderCode(): string
+    public function store(CartItemRequest $request, Book $book): RedirectResponse
     {
-        return 'ORD-' . now()->format('Ymd') . '-' . strtoupper(Str::random(5));
-    }
+        $quantity = (int) $request->validated('quantity', 1);
 
-    public function checkout(User $user, Collection $cartItems, array $data): Order
-    {
-        if ($cartItems->isEmpty()) {
-            throw new RuntimeException(__('Keranjang belanja masih kosong.'));
+        if ($book->stock < $quantity) {
+            return back()->with('error', __('Stok buku tidak mencukupi.'));
         }
 
-        return DB::transaction(function () use ($user, $cartItems, $data) {
-            $totalPrice = 0;
-            $itemsToInsert = [];
+        $cartItem = CartItem::query()
+            ->where('user_id', $request->user()->id)
+            ->where('book_id', $book->id)
+            ->first();
 
-            foreach ($cartItems as $cartItem) {
-                $book = Book::query()->lockForUpdate()->findOrFail($cartItem->book_id);
-                $quantity = (int) $cartItem->quantity;
-
-                if ($quantity < 1) {
-                    throw new RuntimeException(__('Jumlah buku tidak valid.'));
-                }
-
-                if ($book->stock < $quantity) {
-                    throw new RuntimeException(
-                        __('Stok buku ":title" tidak mencukupi (tersedia: :stock).', [
-                            'title' => $book->title,
-                            'stock' => $book->stock,
-                        ])
-                    );
-                }
-
-                $unitPrice = (int) $book->price;
-                $subtotal = $unitPrice * $quantity;
-                $totalPrice += $subtotal;
-
-                $itemsToInsert[] = [
-                    'book_id' => $book->id,
-                    'quantity' => $quantity,
-                    'unit_price' => $unitPrice,
-                    'subtotal' => $subtotal,
-                ];
-
-                $book->decrement('stock', $quantity);
-            }
-
-            $order = Order::query()->create([
-                'user_id' => $user->id,
-                'order_code' => $this->generateOrderCode(),
-                'total_price' => $totalPrice,
-                'status' => 'pending',
-                'shipping_address' => $data['shipping_address'],
-                'payment_method' => $data['payment_method'],
+        if ($cartItem) {
+            $newQty = min((int) $book->stock, $cartItem->quantity + $quantity);
+            $cartItem->update(['quantity' => $newQty]);
+        } else {
+            CartItem::query()->create([
+                'user_id' => $request->user()->id,
+                'book_id' => $book->id,
+                'quantity' => $quantity,
             ]);
+        }
 
-            foreach ($itemsToInsert as $row) {
-                OrderItem::query()->create([
-                    'order_id' => $order->id,
-                    'book_id' => $row['book_id'],
-                    'quantity' => $row['quantity'],
-                    'unit_price' => $row['unit_price'],
-                    'subtotal' => $row['subtotal'],
-                ]);
-            }
-
-            // Sesuaikan jika di model User nama relasinya berbeda
-            $user->cartItems()->delete();
-
-            return $order;
-        });
+        return redirect()
+            ->route('cart.index')
+            ->with('success', __('Buku berhasil ditambahkan ke keranjang.'));
     }
 
-    public function updateStatus(Order $order, string $newStatus): Order
+    public function update(CartItemRequest $request, CartItem $cartItem): RedirectResponse
     {
-        return DB::transaction(function () use ($order, $newStatus) {
-            $order->refresh();
-            $currentStatus = $order->status;
+        if ($cartItem->user_id !== $request->user()->id) {
+            abort(403);
+        }
 
-            if ($currentStatus === $newStatus) {
-                return $order;
-            }
+        $quantity = (int) $request->validated('quantity');
+        $maxStock = (int) ($cartItem->book->stock ?? 1);
 
-            // Jika dibatalkan dari status aktif (bukan sudah cancelled), kembalikan stok buku
-            if ($newStatus === 'cancelled' && $currentStatus !== 'cancelled') {
-                $order->loadMissing('items');
+        if ($quantity > $maxStock) {
+            return back()->with('error', __('Jumlah melebihi stok buku yang tersedia.'));
+        }
 
-                foreach ($order->items as $item) {
-                    $book = Book::query()->lockForUpdate()->find($item->book_id);
-                    if ($book) {
-                        $book->increment('stock', (int) $item->quantity);
-                    }
-                }
-            }
+        $cartItem->update(['quantity' => max(1, $quantity)]);
 
-            $order->update(['status' => $newStatus]);
+        return back()->with('success', __('Jumlah buku di keranjang diperbarui.'));
+    }
 
-            return $order;
-        });
+    public function destroy(Request $request, CartItem $cartItem): RedirectResponse
+    {
+        if ($cartItem->user_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        $cartItem->delete();
+
+        return back()->with('success', __('Buku dihapus dari keranjang.'));
     }
 }
