@@ -13,6 +13,8 @@ use RuntimeException;
 
 class OrderTransactionService
 {
+    public const SHIPPING_COST = 15000;
+
     public const ALLOWED_STATUSES = [
         'pending',
         'paid',
@@ -43,7 +45,7 @@ class OrderTransactionService
         }
 
         return DB::transaction(function () use ($user, $cartItems, $data) {
-            $totalPrice = 0;
+            $subtotalPrice = 0;
             $itemsToInsert = [];
 
             foreach ($cartItems as $cartItem) {
@@ -65,7 +67,7 @@ class OrderTransactionService
 
                 $unitPrice = (int) $book->price;
                 $subtotal = $unitPrice * $quantity;
-                $totalPrice += $subtotal;
+                $subtotalPrice += $subtotal;
 
                 $itemsToInsert[] = [
                     'book_id' => $book->id,
@@ -77,13 +79,12 @@ class OrderTransactionService
                 $book->decrement('stock', $quantity);
             }
 
-            $shippingCost = 15000;
-            $grandTotal = $totalPrice + $shippingCost;
+            $totalPrice = $subtotalPrice + self::SHIPPING_COST;
 
             $order = Order::query()->create([
                 'user_id' => $user->id,
                 'order_code' => $this->generateOrderCode(),
-                'total_price' => $grandTotal,
+                'total_price' => $totalPrice,
                 'status' => 'pending',
                 'shipping_address' => $data['shipping_address'],
                 'payment_method' => $data['payment_method'],
@@ -99,7 +100,6 @@ class OrderTransactionService
                 ]);
             }
 
-            // Sesuaikan jika di model User nama relasinya berbeda
             $user->cartItems()->delete();
 
             return $order;
@@ -116,7 +116,6 @@ class OrderTransactionService
                 return $order;
             }
 
-            // Jika dibatalkan dari status aktif (bukan sudah cancelled), kembalikan stok buku
             if ($newStatus === 'cancelled' && $currentStatus !== 'cancelled') {
                 $order->loadMissing('items');
 
