@@ -96,18 +96,18 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::delete('/authors/{author}', [AuthorController::class, 'destroy'])->name('authors.destroy');
 
     // Penerbit
-    $defaultPublishersList = [
-        ['id' => 1, 'name' => 'Ruang Aksara', 'city' => 'Semarang', 'books_count' => 3],
-        ['id' => 2, 'name' => 'Pustaka Sore', 'city' => 'Bandung', 'books_count' => 2],
-        ['id' => 3, 'name' => 'Rumpun Kata', 'city' => 'Yogyakarta', 'books_count' => 2],
-        ['id' => 4, 'name' => 'Saku Cerita', 'city' => 'Jakarta', 'books_count' => 1],
-    ];
-
     Route::get('/publishers', fn() => view('admin.publishers.index'))->name('publishers.index');
     Route::get('/admin/publishers', fn() => view('admin.publishers.index'))->name('admin.publishers.index');
     Route::get('/publishers/create', fn() => view('admin.publishers.create'))->name('publishers.create');
 
-    Route::post('/publishers', function (Request $request) use ($defaultPublishersList) {
+    Route::post('/publishers', function (Request $request) {
+        $defaultPublishersList = [
+            ['id' => 1, 'name' => 'Ruang Aksara', 'city' => 'Semarang', 'books_count' => 3],
+            ['id' => 2, 'name' => 'Pustaka Sore', 'city' => 'Bandung', 'books_count' => 2],
+            ['id' => 3, 'name' => 'Rumpun Kata', 'city' => 'Yogyakarta', 'books_count' => 2],
+            ['id' => 4, 'name' => 'Saku Cerita', 'city' => 'Jakarta', 'books_count' => 1],
+        ];
+
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'city' => 'required|string|max:255',
@@ -120,14 +120,28 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
         return redirect()->route('publishers.index')->with('success', 'Penerbit berhasil ditambahkan.');
     })->name('publishers.store');
 
-    Route::get('/publishers/{id}/edit', function (int $id) use ($defaultPublishersList) {
+    Route::get('/publishers/{id}/edit', function (int $id) {
+        $defaultPublishersList = [
+            ['id' => 1, 'name' => 'Ruang Aksara', 'city' => 'Semarang', 'books_count' => 3],
+            ['id' => 2, 'name' => 'Pustaka Sore', 'city' => 'Bandung', 'books_count' => 2],
+            ['id' => 3, 'name' => 'Rumpun Kata', 'city' => 'Yogyakarta', 'books_count' => 2],
+            ['id' => 4, 'name' => 'Saku Cerita', 'city' => 'Jakarta', 'books_count' => 1],
+        ];
+
         $list = collect(session('publishers_data', $defaultPublishersList));
         $publisher = (object) ($list->firstWhere('id', $id) ?? abort(404));
 
         return view('admin.publishers.edit', compact('publisher'));
     })->name('publishers.edit');
 
-    Route::match(['put', 'patch'], '/publishers/{id}', function (Request $request, int $id) use ($defaultPublishersList) {
+    Route::match(['put', 'patch'], '/publishers/{id}', function (Request $request, int $id) {
+        $defaultPublishersList = [
+            ['id' => 1, 'name' => 'Ruang Aksara', 'city' => 'Semarang', 'books_count' => 3],
+            ['id' => 2, 'name' => 'Pustaka Sore', 'city' => 'Bandung', 'books_count' => 2],
+            ['id' => 3, 'name' => 'Rumpun Kata', 'city' => 'Yogyakarta', 'books_count' => 2],
+            ['id' => 4, 'name' => 'Saku Cerita', 'city' => 'Jakarta', 'books_count' => 1],
+        ];
+
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'city' => 'required|string|max:255',
@@ -144,7 +158,14 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
         return redirect()->route('publishers.index')->with('success', 'Penerbit berhasil diperbarui.');
     })->name('publishers.update');
 
-    Route::delete('/publishers/{id}', function (int $id) use ($defaultPublishersList) {
+    Route::delete('/publishers/{id}', function (int $id) {
+        $defaultPublishersList = [
+            ['id' => 1, 'name' => 'Ruang Aksara', 'city' => 'Semarang', 'books_count' => 3],
+            ['id' => 2, 'name' => 'Pustaka Sore', 'city' => 'Bandung', 'books_count' => 2],
+            ['id' => 3, 'name' => 'Rumpun Kata', 'city' => 'Yogyakarta', 'books_count' => 2],
+            ['id' => 4, 'name' => 'Saku Cerita', 'city' => 'Jakarta', 'books_count' => 1],
+        ];
+
         $list = collect(session('publishers_data', $defaultPublishersList))
             ->reject(fn($item) => $item['id'] === $id)
             ->values()

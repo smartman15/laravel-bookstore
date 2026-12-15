@@ -8,7 +8,16 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Book extends Model
 {
-    protected $guarded = [];
+    protected $fillable = [
+        'title',
+        'category_id',
+        'author_id',
+        'publisher_id',
+        'author',
+        'price',
+        'stock',
+        'description',
+    ];
 
     public function category(): BelongsTo{
         return $this->belongsTo(Category::class);

@@ -2,6 +2,12 @@
 
     @php
         $isEn = app()->getLocale() === 'en';
+        $publisherOptions = $publishers ?? collect(session('publishers_data', [
+            ['id' => 1, 'name' => 'Ruang Aksara'],
+            ['id' => 2, 'name' => 'Pustaka Sore'],
+            ['id' => 3, 'name' => 'Rumpun Kata'],
+            ['id' => 4, 'name' => 'Saku Cerita'],
+        ]))->map(fn ($item) => (object) $item);
     @endphp
 
     <!-- Header Judul -->
@@ -96,15 +102,22 @@
                 </div>
 
                 <div>
-                    <label for="publisher" class="block text-xs font-semibold text-[#263B2C] mb-1.5">
+                    <label for="publisher_id" class="block text-xs font-semibold text-[#263B2C] mb-1.5">
                         {{ $isEn ? 'Publisher' : 'Penerbit' }} <span class="text-[#8E352E]">*</span>
                     </label>
-                    <select id="publisher" name="publisher"
-                            class="w-full px-3.5 py-2.5 text-xs bg-white rounded-lg text-[#263B2C] border border-[#D8D6C4] focus:outline-none focus:border-[#24533D] transition">
-                        <option value="Ruang Aksara" {{ old('publisher') === 'Ruang Aksara' ? 'selected' : '' }}>Ruang Aksara</option>
-                        <option value="Pustaka Senja" {{ old('publisher') === 'Pustaka Senja' ? 'selected' : '' }}>Pustaka Senja</option>
-                        <option value="Gramedia Pustaka" {{ old('publisher') === 'Gramedia Pustaka' ? 'selected' : '' }}>Gramedia Pustaka</option>
+                    <select id="publisher_id" name="publisher_id" required
+                            class="w-full px-3.5 py-2.5 text-xs bg-white rounded-lg text-[#263B2C] border transition focus:outline-none
+                            {{ $errors->has('publisher_id') ? 'border-[#8E352E] focus:border-[#8E352E]' : 'border-[#D8D6C4] focus:border-[#24533D]' }}">
+                        <option value="">{{ $isEn ? 'Select publisher...' : 'Pilih penerbit...' }}</option>
+                        @foreach($publisherOptions as $publisher)
+                            <option value="{{ $publisher->id }}" {{ (string) old('publisher_id') === (string) $publisher->id ? 'selected' : '' }}>
+                                {{ $publisher->name }}
+                            </option>
+                        @endforeach
                     </select>
+                    @error('publisher_id')
+                        <p class="text-[11px] font-medium text-[#8E352E] mt-1.5">{{ $message }}</p>
+                    @enderror
                 </div>
             </div>
 

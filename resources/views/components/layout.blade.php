@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- Tailwind CSS & Alpine.js (Tanpa Livewire/Filament) -->
+    <!-- Tailwind CSS & Alpine.js -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
@@ -103,7 +103,6 @@
                         </a>
                     @else
                         @if(auth()->user()->role === 'customer')
-                            <!-- Link Keranjang + Badge Jumlah Asli -->
                             <a href="{{ route('cart.index') }}"
                                class="flex items-center gap-1.5 {{ request()->is('cart*') ? 'text-[#142318] font-bold' : 'text-[#586B56] font-medium hover:text-[#142318]' }} transition">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -117,7 +116,6 @@
                                 @endif
                             </a>
 
-                            <!-- Dropdown Akun Saya -->
                             <div class="relative" x-data="{ accountOpen: false }" @click.outside="accountOpen = false">
                                 <button type="button"
                                         @click="accountOpen = !accountOpen"
@@ -217,18 +215,27 @@
                 @endauth
             </div>
 
-            <div class="pt-3 border-t border-[#D8D6C4] flex items-center justify-between text-xs">
+            <div class="pt-3 border-t border-[#D8D6C4] flex items-center justify-between gap-2 text-xs">
                 <div class="flex items-center gap-1.5">
                     <a href="{{ Route::has('lang.switch') ? route('lang.switch', 'id') : '#' }}" class="px-2.5 py-1 rounded {{ app()->getLocale() === 'id' ? 'bg-[#24533D] text-white font-bold' : 'bg-[#EDE9D9] border border-[#D8D6C4] text-[#586B56]' }}">ID</a>
                     <a href="{{ Route::has('lang.switch') ? route('lang.switch', 'en') : '#' }}" class="px-2.5 py-1 rounded {{ app()->getLocale() === 'en' ? 'bg-[#24533D] text-white font-bold' : 'bg-[#EDE9D9] border border-[#D8D6C4] text-[#586B56]' }}">EN</a>
                 </div>
 
                 @guest
-                    <a href="{{ route('login') }}" class="px-4 py-1.5 rounded-lg bg-[#24533D] text-white font-semibold">Masuk</a>
+                    <div class="flex items-center gap-2">
+                        <a href="{{ route('login') }}" class="px-3 py-1.5 rounded-lg font-semibold text-[#263B2C] bg-[#EDE9D9] border border-[#D8D6C4]">
+                            {{ $isEn ? 'Sign In' : 'Masuk' }}
+                        </a>
+                        <a href="{{ route('register') }}" class="px-3 py-1.5 rounded-lg font-semibold bg-[#24533D] text-white">
+                            {{ $isEn ? 'Register' : 'Daftar' }}
+                        </a>
+                    </div>
                 @else
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit" class="px-3 py-1.5 rounded-lg border border-red-300 bg-white text-red-700 font-semibold">Keluar</button>
+                        <button type="submit" class="px-3 py-1.5 rounded-lg font-semibold text-[#8E352E] bg-[#F3D8D6]/60 border border-[#E5B8B4]">
+                            {{ $isEn ? 'Logout' : 'Keluar' }}
+                        </button>
                     </form>
                 @endguest
             </div>
@@ -253,52 +260,65 @@
     </main>
 
     <!-- ================= FOOTER GLOBAL (#E6E8D6) ================= -->
-    <footer class="bg-[#E6E8D6] border-t border-[#D8D6C4] mt-16">
+    <footer class="bg-[#E6E8D6] text-[#263B2C] border-t border-[#D8D6C4] mt-16">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-            <div class="flex flex-col md:flex-row justify-between gap-8">
-                <div class="space-y-2.5">
-                    <div class="flex items-center gap-2">
-                        <span class="w-6 h-6 rounded bg-[#24533D] text-white flex items-center justify-center">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <a href="{{ url('/') }}" class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-md bg-[#24533D] text-white flex items-center justify-center">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
                             </svg>
                         </span>
-                        <span class="font-serif font-bold text-base text-[#263B2C]">RuangBaca</span>
-                    </div>
-                    <p class="text-xs text-[#586B56]">
-                        Toko buku independen untuk pembaca Indonesia.
+                        <span class="font-serif text-xl font-bold text-[#142318] tracking-tight">RuangBaca</span>
+                    </a>
+                    <p class="mt-3 text-xs text-[#586B56] leading-relaxed max-w-xs">
+                        {{ $isEn
+                            ? 'Curated books from independent publishers and authors to accompany your reading space.'
+                            : 'Kurasi buku pilihan dari penerbit dan penulis independen untuk menemani ruang bacamu.' }}
                     </p>
                 </div>
 
-                <div class="flex gap-14 sm:gap-20">
-                    <div>
-                        <h4 class="text-[10px] font-bold tracking-widest uppercase text-[#59685A] mb-3">JELAJAHI</h4>
-                        <ul class="space-y-2 text-xs text-[#263B2C] font-medium">
-                            <li><a href="{{ url('/') }}" class="hover:text-[#24533D] transition">Beranda</a></li>
-                            <li><a href="{{ url('/books') }}" class="hover:text-[#24533D] transition">Katalog</a></li>
-                        </ul>
-                    </div>
+                <div>
+                    <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#142318] mb-3">
+                        {{ $isEn ? 'Navigation' : 'Navigasi' }}
+                    </h3>
+                    <ul class="space-y-2 text-xs text-[#586B56]">
+                        <li><a href="{{ url('/') }}" class="hover:text-[#142318] transition">{{ $isEn ? 'Home' : 'Beranda' }}</a></li>
+                        <li><a href="{{ url('/books') }}" class="hover:text-[#142318] transition">{{ $isEn ? 'Catalog' : 'Katalog' }}</a></li>
+                        @auth
+                            @if(auth()->user()->role === 'customer')
+                                <li><a href="{{ route('cart.index') }}" class="hover:text-[#142318] transition">{{ $isEn ? 'Cart' : 'Keranjang' }}</a></li>
+                            @endif
+                        @endauth
+                    </ul>
+                </div>
 
-                    <div>
-                        <h4 class="text-[10px] font-bold tracking-widest uppercase text-[#59685A] mb-3">BANTUAN</h4>
-                        <ul class="space-y-2 text-xs text-[#263B2C] font-medium">
-                            @auth
-                                @if(auth()->user()->role === 'customer')
-                                    <li><a href="{{ route('orders.index') }}" class="hover:text-[#24533D] transition">Pesanan saya</a></li>
-                                @endif
-                            @endauth
-                            <li><a href="#" class="hover:text-[#24533D] transition">Pengiriman & retur</a></li>
-                            <li><a href="#" class="hover:text-[#24533D] transition">Hubungi kami</a></li>
-                        </ul>
-                    </div>
+                <div>
+                    <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#142318] mb-3">
+                        {{ $isEn ? 'Account & Services' : 'Akun & Layanan' }}
+                    </h3>
+                    <ul class="space-y-2 text-xs text-[#586B56]">
+                        @guest
+                            <li><a href="{{ route('login') }}" class="hover:text-[#142318] transition">{{ $isEn ? 'Sign In' : 'Masuk' }}</a></li>
+                            <li><a href="{{ route('register') }}" class="hover:text-[#142318] transition">{{ $isEn ? 'Register' : 'Daftar' }}</a></li>
+                        @else
+                            @if(auth()->user()->role === 'customer')
+                                <li><a href="{{ route('orders.index') }}" class="hover:text-[#142318] transition">{{ $isEn ? 'My Orders' : 'Pesanan saya' }}</a></li>
+                            @elseif(auth()->user()->role === 'admin')
+                                <li><a href="{{ url('/dashboard') }}" class="hover:text-[#142318] transition">Dashboard Admin</a></li>
+                            @endif
+                        @endguest
+                    </ul>
                 </div>
             </div>
 
-            <div class="mt-10 pt-5 border-t border-[#263B2C]/10 text-[11px] text-[#59685A]">
-                &copy; {{ date('Y') }} RuangBaca
+            <div class="mt-10 pt-6 border-t border-[#D8D6C4] flex flex-col sm:flex-row justify-between items-center text-[11px] text-[#586B56]">
+                <p>&copy; {{ date('Y') }} RuangBaca. {{ $isEn ? 'All rights reserved.' : 'Seluruh hak cipta dilindungi.' }}</p>
+                <p class="mt-1 sm:mt-0">{{ $isEn ? 'Independent Bookstore Platform' : 'Platform Toko Buku Independen' }}</p>
             </div>
         </div>
     </footer>
 
 </body>
-</html> 
+</html>

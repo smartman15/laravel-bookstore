@@ -6,7 +6,19 @@
     $coverBackdrops = ['#D8D6C4', '#C9DBC6', '#E5DCBE', '#E8D0C8'];
     $backdrop = $coverBackdrops[$effectiveIndex % count($coverBackdrops)];
     $authorName = is_object($book->author) ? $book->author->name : ($book->author ?? '-');
-    $categoryName = is_object($book->category) ? $book->category->name : ($book->category ?? 'FIKSI');
+    $rawCategoryName = is_object($book->category) ? $book->category->name : ($book->category ?? 'FIKSI');
+
+    $categoryEnMap = [
+        'fiksi' => 'Fiction',
+        'nonfiksi' => 'Non-fiction',
+        'pengembangan diri' => 'Self-improvement',
+        'anak' => 'Children',
+        'sejarah' => 'History',
+    ];
+    $displayCategory = $isEn
+        ? ($categoryEnMap[strtolower(trim($rawCategoryName))] ?? $rawCategoryName)
+        : $rawCategoryName;
+
     $codeNumber = $book->code ?? str_pad($effectiveIndex + 1, 2, '0', STR_PAD_LEFT);
     $theme = $book->theme ?? ['plum', 'forest', 'amber', 'terracotta'][$effectiveIndex % 4];
 @endphp
@@ -87,7 +99,7 @@
     <div class="p-4 flex flex-col flex-grow justify-between">
         <div>
             <span class="block text-[10px] font-bold uppercase tracking-wider text-[#586B56] mb-1">
-                {{ $categoryName }}
+                {{ $displayCategory }}
             </span>
 
             <h3 class="font-serif text-[15px] font-bold text-[#263B2C] leading-snug line-clamp-1 group-hover:text-[#24533D] transition">

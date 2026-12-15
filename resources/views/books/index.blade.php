@@ -1,8 +1,15 @@
-<x-layout title="Katalog Buku — RuangBaca">
+<x-layout :title="(app()->getLocale() === 'en' ? 'Book Catalog' : 'Katalog Buku') . ' — RuangBaca'">
 
     @php
         $isEn = app()->getLocale() === 'en';
         $desiredOrder = ['Fiksi', 'Nonfiksi', 'Pengembangan diri', 'Anak', 'Sejarah'];
+        $categoryEnMap = [
+            'fiksi' => 'Fiction',
+            'nonfiksi' => 'Non-fiction',
+            'pengembangan diri' => 'Self-improvement',
+            'anak' => 'Children',
+            'sejarah' => 'History',
+        ];
         $allCategories = ($categories ?? \App\Models\Category::all())
             ->sortBy(function ($cat) use ($desiredOrder) {
                 $pos = array_search($cat->name, $desiredOrder, true);
@@ -40,10 +47,15 @@
                     {{ $isEn ? 'All' : 'Semua' }}
                 </a>
                 @foreach($allCategories as $cat)
+                    @php
+                        $catLabel = $isEn
+                            ? ($categoryEnMap[strtolower(trim($cat->name))] ?? $cat->name)
+                            : $cat->name;
+                    @endphp
                     <a href="{{ route('books.index', ['category' => $cat->id]) }}"
                        class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition
                        {{ (string) request('category') === (string) $cat->id ? 'bg-[#24533D] text-white' : 'bg-[#EFECE0] text-[#263B2C] hover:bg-[#E2DEC9]' }}">
-                        {{ $cat->name }}
+                        {{ $catLabel }}
                     </a>
                 @endforeach
             </div>

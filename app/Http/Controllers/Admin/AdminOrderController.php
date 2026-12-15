@@ -3,19 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\UpdateOrderStatusRequest;
 use App\Models\Order;
-use App\Services\OrderTransactionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Throwable;
+use Illuminate\Support\Facades\DB;
 
 class AdminOrderController extends Controller
 {
-    public function __construct(
-        private readonly OrderTransactionService $transactionService
-    ) {}
-
     public function index(Request $request)
     {
         $orders = Order::query()
@@ -26,19 +20,41 @@ class AdminOrderController extends Controller
             ->latest()
             ->paginate(15);
 
-        $statuses = OrderTransactionService::ALLOWED_STATUSES;
+        $statuses = ['pending', 'paid', 'shipped', 'completed', 'cancelled'];
 
         return view('admin.orders.index', compact('orders', 'statuses'));
     }
 
-    public function updateStatus(UpdateOrderStatusRequest $request, Order $order): RedirectResponse
+    public function updateStatus(Request $request, Order $order): RedirectResponse
     {
-        try {
-            $this->transactionService->updateStatus($order, $request->validated('status'));
+        $validated = $request->validate([
+            'status' => ['required', 'string', 'in:pending,paid,shipped,completed,cancelled'],
+        ]);
 
-            return back()->with('success', __('Status pesanan berhasil diperbarui.'));
-        } catch (Throwable $e) {
-            return back()->with('error', $e->getMessage());
-        }
+        $newStatus = $validated['status'];
+
+        DB::transaction(function () use ($order, $newStatus) {
+            // Jika status diubah ke cancelled dari status selain cancelled, kembalikan stok buku
+            if ($newStatus === 'cancelled' && $order->status !== 'cancelled') {
+                $order->loadMissing('items.book');
+                foreach ($order->items as $item) {
+                    if ($item->book) {
+                        $item->book->increment('stock', $item->quantity);
+                    }
+                }
+            }
+
+            // Simpan langsung ke kolom status (kebal terhadap masalah $fillable)
+            DB::table('orders')
+                ->where('id', $order->id)
+                ->update([
+                    'status' => $newStatus,
+                    'updated_at' => now(),
+                ]);
+        });
+
+        return back()->with('success', app()->getLocale() === 'en'
+            ? 'Order status updated successfully.'
+            : 'Status pesanan berhasil diperbarui.');
     }
 }

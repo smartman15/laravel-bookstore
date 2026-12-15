@@ -1,4 +1,4 @@
-<x-layout title="Keranjang Belanja — RuangBaca">
+<x-layout :title="(app()->getLocale() === 'en' ? 'Shopping Cart' : 'Keranjang Belanja') . ' — RuangBaca'">
 
     @php
         $isEn = app()->getLocale() === 'en';
@@ -28,19 +28,6 @@
                 {{ $totalQty }} {{ $isEn ? 'books in your cart.' : 'buku di keranjang kamu.' }}
             </p>
         </div>
-
-        @if(session('success'))
-            <div class="mb-6 bg-[#D5E1CE] border border-[#B7C9AC] text-[#24533D] px-4 py-3 rounded-xl text-xs font-semibold flex items-center gap-2.5">
-                <span>&#10003;</span>
-                <span>{{ session('success') }}</span>
-            </div>
-        @endif
-
-        @if(session('error'))
-            <div class="mb-6 bg-[#F3D8D6] border border-[#E5B8B4] text-[#8E352E] px-4 py-3 rounded-xl text-xs font-semibold">
-                {{ session('error') }}
-            </div>
-        @endif
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
             <!-- Kolom Kiri: Daftar Buku di Keranjang -->

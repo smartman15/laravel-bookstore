@@ -52,13 +52,24 @@
         $avgRating = $isDummyReviews ? '4,8' : number_format($reviews->avg('rating'), 1, ',', '.');
         $stock = (int) ($book->stock ?? 0);
 
-        // Disamakan 100% dengan logic di components/book-card.blade.php
         $effectiveIndex = max(0, ($book->id ?? 1) - 1);
         $coverBackdrops = ['#D8D6C4', '#C9DBC6', '#E5DCBE', '#E8D0C8'];
         $backdrop = $coverBackdrops[$effectiveIndex % count($coverBackdrops)];
 
         $authorName = is_object($book->author) ? $book->author->name : ($book->author ?? '—');
-        $categoryName = is_object($book->category) ? $book->category->name : ($book->category ?? 'UMUM');
+        $rawCategoryName = is_object($book->category) ? $book->category->name : ($book->category ?? 'UMUM');
+
+        $categoryEnMap = [
+            'fiksi' => 'Fiction',
+            'nonfiksi' => 'Non-fiction',
+            'pengembangan diri' => 'Self-improvement',
+            'anak' => 'Children',
+            'sejarah' => 'History',
+        ];
+        $displayCategory = $isEn
+            ? ($categoryEnMap[strtolower(trim($rawCategoryName))] ?? $rawCategoryName)
+            : $rawCategoryName;
+
         $codeNumber = $book->code ?? str_pad($effectiveIndex + 1, 2, '0', STR_PAD_LEFT);
         $theme = $book->theme ?? ['plum', 'forest', 'amber', 'terracotta'][$effectiveIndex % 4];
     @endphp
@@ -75,7 +86,7 @@
         </nav>
 
         <div class="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-start">
-            <!-- Kolom Kiri: Kartu Sampul Depan (Warna & Ornamen Identik dengan Book Card) -->
+            <!-- Kolom Kiri: Kartu Sampul Depan -->
             <div style="background-color: {{ $backdrop }};"
                  class="md:col-span-5 border border-[#D8D6C4] rounded-2xl p-8 sm:p-10 flex flex-col items-center">
 
@@ -147,7 +158,7 @@
             <!-- Kolom Kanan: Detail Judul, Penulis, Harga, Stok, Tombol Keranjang -->
             <div class="md:col-span-7 pt-1">
                 <span class="block text-[10px] font-bold uppercase tracking-[0.14em] text-[#586B56] mb-2">
-                    {{ $isEn ? "EDITOR'S PICK" : 'PILIHAN EDITOR' }} / {{ strtoupper($categoryName) }}
+                    {{ $isEn ? "EDITOR'S PICK" : 'PILIHAN EDITOR' }} / {{ strtoupper($displayCategory) }}
                 </span>
 
                 <h1 class="font-serif text-3xl sm:text-4xl font-bold text-[#263B2C] leading-tight tracking-tight">
@@ -178,13 +189,6 @@
                         @endif
                     </span>
                 </div>
-
-                <!-- Ringkasan Singkat -->
-                @if(!empty($book->description))
-                    <p class="text-xs sm:text-sm text-[#586B56] leading-relaxed mt-4 max-w-xl">
-                        {{ \Illuminate\Support\Str::limit($book->description, 170) }}
-                    </p>
-                @endif
 
                 <!-- Kontrol Jumlah & Tombol Tambah ke Keranjang -->
                 @if($stock > 0)
@@ -237,9 +241,22 @@
                         {{ $isEn ? 'About the book' : 'Tentang buku' }}
                     </h2>
 
+                    @php
+                        $enDescriptions = [
+                            'Di Antara Jeda' => "An intimate reflection on quiet moments between life's turning points. Following characters navigating loss, memory, and quiet resilience in a bustling city, Nara Wicaksana crafts a tender story about finding meaning in stillness.",
+                            'Kota Setelah Hujan' => "When a sudden downpour reshapes the rhythm of a coastal town, two estranged acquaintances cross paths in an old neighborhood bookshop. A contemplative novel about second chances, urban solitude, and unspoken histories.",
+                            'Seni Memulai Lagi' => "A practical and compassionate guide to rebuilding routines, clarity, and creative momentum after burnout or major life transitions. Written with grounded exercises for everyday reflection.",
+                            'Atlas Rasa Nusantara' => "A richly illustrated culinary and cultural journey tracing spice routes, heirloom recipes, and regional cooking traditions across the Indonesian archipelago.",
+                        ];
+
+                        $displayDescription = ($isEn && isset($enDescriptions[$book->title]))
+                            ? $enDescriptions[$book->title]
+                            : $book->description;
+                    @endphp
+
                     <div class="text-xs sm:text-sm text-[#586B56] leading-relaxed space-y-4">
-                        @if(!empty($book->description))
-                            {!! nl2br(e($book->description)) !!}
+                        @if(!empty($displayDescription))
+                            {!! nl2br(e($displayDescription)) !!}
                         @else
                             <p>{{ $isEn ? 'No description available for this book yet.' : 'Belum ada deskripsi lengkap untuk buku ini.' }}</p>
                         @endif
@@ -314,7 +331,6 @@
                 @foreach($reviews as $review)
                     <div class="{{ $loop->index >= 2 ? 'extra-review-card hidden' : '' }} bg-[#FDFBF7] border border-[#D8D6C4] rounded-xl p-5 flex flex-col justify-between">
                         <div>
-                            <!-- Bintang Rating -->
                             <div class="text-xs text-[#263B2C] tracking-wider mb-2">
                                 @for($i = 1; $i <= 5; $i++)
                                     <span>{{ $i <= ($review->rating ?? 5) ? '★' : '☆' }}</span>

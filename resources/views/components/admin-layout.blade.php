@@ -66,8 +66,8 @@
             ],
             [
                 'label' => $isEn ? 'Orders' : 'Pesanan',
-                'url' => url('/orders'),
-                'active' => request()->is('orders*'),
+                'url' => url('/admin/orders'),
+                'active' => request()->is('admin/orders*'),
                 'icon' => 'M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z',
             ],
             [
@@ -77,6 +77,29 @@
                 'icon' => 'M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z',
             ],
         ];
+
+        $breadcrumbEnMap = [
+            'dasbor' => 'Dashboard',
+            'buku' => 'Books',
+            'tambah buku' => 'Add Book',
+            'edit buku' => 'Edit Book',
+            'kategori' => 'Categories',
+            'tambah kategori' => 'Add Category',
+            'edit kategori' => 'Edit Category',
+            'penulis' => 'Authors',
+            'tambah penulis' => 'Add Author',
+            'edit penulis' => 'Edit Author',
+            'penerbit' => 'Publishers',
+            'tambah penerbit' => 'Add Publisher',
+            'edit penerbit' => 'Edit Publisher',
+            'pesanan' => 'Orders',
+            'detail pesanan' => 'Order Detail',
+            'ulasan' => 'Reviews',
+            'edit ulasan' => 'Edit Review',
+        ];
+        $displayBreadcrumb = $isEn
+            ? ($breadcrumbEnMap[strtolower(trim($breadcrumb))] ?? $breadcrumb)
+            : $breadcrumb;
     @endphp
 
     <div class="min-h-screen flex">
@@ -102,7 +125,9 @@
                         </span>
                         <div>
                             <span class="block font-serif font-bold text-base text-[#142318] leading-none">RuangBaca</span>
-                            <span class="block text-[9px] font-bold uppercase tracking-[0.14em] text-[#586B56] mt-1">PANEL ADMIN</span>
+                            <span class="block text-[9px] font-bold uppercase tracking-[0.14em] text-[#586B56] mt-1">
+                                {{ $isEn ? 'ADMIN PANEL' : 'PANEL ADMIN' }}
+                            </span>
                         </div>
                     </a>
 
@@ -170,7 +195,7 @@
                     <nav class="text-xs font-medium flex items-center gap-1.5">
                         <a href="{{ url('/dashboard') }}" class="text-[#586B56] hover:text-[#142318]">Admin</a>
                         <span class="text-[#586B56]">/</span>
-                        <span class="text-[#142318] font-bold">{{ $breadcrumb }}</span>
+                        <span class="text-[#142318] font-bold">{{ $displayBreadcrumb }}</span>
                     </nav>
                 </div>
 

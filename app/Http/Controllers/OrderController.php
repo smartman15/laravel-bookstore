@@ -28,6 +28,8 @@ class OrderController extends Controller
 
     public function create(Request $request)
     {
+        $isEn = app()->getLocale() === 'en';
+
         $cartItems = CartItem::query()
             ->with('book')
             ->where('user_id', $request->user()->id)
@@ -36,7 +38,9 @@ class OrderController extends Controller
         if ($cartItems->isEmpty()) {
             return redirect()
                 ->route('cart.index')
-                ->with('error', __('Keranjang belanja masih kosong.'));
+                ->with('error', $isEn
+                    ? 'Your shopping cart is empty.'
+                    : 'Keranjang belanja masih kosong.');
         }
 
         $totalPrice = $this->transactionService->calculateCartTotal($cartItems);
@@ -46,6 +50,7 @@ class OrderController extends Controller
 
     public function store(CheckoutRequest $request): RedirectResponse
     {
+        $isEn = app()->getLocale() === 'en';
         $user = $request->user();
         $cartItems = CartItem::query()
             ->with('book')
@@ -57,7 +62,9 @@ class OrderController extends Controller
 
             return redirect()
                 ->route('orders.success', $order)
-                ->with('success', __('Pesanan berhasil dibuat.'));
+                ->with('success', $isEn
+                    ? 'Order placed successfully.'
+                    : 'Pesanan berhasil dibuat.');
         } catch (Throwable $e) {
             return back()
                 ->withInput()

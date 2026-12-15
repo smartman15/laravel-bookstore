@@ -2,87 +2,86 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\CartItemRequest;
 use App\Models\Book;
 use App\Models\CartItem;
-use App\Services\OrderTransactionService;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class CartController extends Controller
 {
-    public function __construct(
-        private readonly OrderTransactionService $transactionService
-    ) {}
-
-    public function index(Request $request)
+    public function index()
     {
-        $cartItems = CartItem::query()
-            ->with('book.author')
-            ->where('user_id', $request->user()->id)
-            ->latest()
+        $cartItems = CartItem::with('book.author')
+            ->where('user_id', Auth::id())
             ->get();
 
-        $totalPrice = $this->transactionService->calculateCartTotal($cartItems);
+        $subtotal = $cartItems->sum(fn ($item) => $item->book->price * $item->quantity);
+        $shipping = $cartItems->isNotEmpty() ? 15000 : 0;
+        $total = $subtotal + $shipping;
 
-        return view('cart.index', compact('cartItems', 'totalPrice'));
+        return view('cart.index', compact('cartItems', 'subtotal', 'shipping', 'total'));
     }
 
-    public function store(CartItemRequest $request, Book $book): RedirectResponse
+    public function store(Request $request, Book $book)
     {
-        $quantity = (int) $request->validated('quantity', 1);
+        $request->validate([
+            'quantity' => 'nullable|integer|min:1',
+        ]);
 
-        if ($book->stock < $quantity) {
-            return back()->with('error', __('Stok buku tidak mencukupi.'));
-        }
+        $qty = (int) ($request->input('quantity', 1));
 
-        $cartItem = CartItem::query()
-            ->where('user_id', $request->user()->id)
+        $cartItem = CartItem::where('user_id', Auth::id())
             ->where('book_id', $book->id)
             ->first();
 
+        $newQty = ($cartItem ? $cartItem->quantity : 0) + $qty;
+
+        if ($newQty > $book->stock) {
+            return back()->with('error', __('messages.cart_stock_exceeded'));
+        }
+
         if ($cartItem) {
-            $newQty = min((int) $book->stock, $cartItem->quantity + $quantity);
             $cartItem->update(['quantity' => $newQty]);
         } else {
-            CartItem::query()->create([
-                'user_id' => $request->user()->id,
+            CartItem::create([
+                'user_id' => Auth::id(),
                 'book_id' => $book->id,
-                'quantity' => $quantity,
+                'quantity' => $qty,
             ]);
         }
 
-        return redirect()
-            ->route('cart.index')
-            ->with('success', __('Buku berhasil ditambahkan ke keranjang.'));
+        return redirect()->route('cart.index')->with('success', __('messages.cart_added'));
     }
 
-    public function update(CartItemRequest $request, CartItem $cartItem): RedirectResponse
+    public function update(Request $request, CartItem $cartItem)
     {
-        if ($cartItem->user_id !== $request->user()->id) {
+        if ($cartItem->user_id !== Auth::id()) {
             abort(403);
         }
 
-        $quantity = (int) $request->validated('quantity');
-        $maxStock = (int) ($cartItem->book->stock ?? 1);
+        $request->validate([
+            'quantity' => 'required|integer|min:1',
+        ]);
 
-        if ($quantity > $maxStock) {
-            return back()->with('error', __('Jumlah melebihi stok buku yang tersedia.'));
+        $qty = (int) $request->input('quantity');
+
+        if ($qty > $cartItem->book->stock) {
+            return back()->with('error', __('messages.cart_stock_exceeded'));
         }
 
-        $cartItem->update(['quantity' => max(1, $quantity)]);
+        $cartItem->update(['quantity' => $qty]);
 
-        return back()->with('success', __('Jumlah buku di keranjang diperbarui.'));
+        return back()->with('success', __('messages.cart_updated'));
     }
 
-    public function destroy(Request $request, CartItem $cartItem): RedirectResponse
+    public function destroy(CartItem $cartItem)
     {
-        if ($cartItem->user_id !== $request->user()->id) {
+        if ($cartItem->user_id !== Auth::id()) {
             abort(403);
         }
 
         $cartItem->delete();
 
-        return back()->with('success', __('Buku dihapus dari keranjang.'));
+        return back()->with('success', __('messages.cart_removed'));
     }
 }
