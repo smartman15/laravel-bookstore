@@ -180,11 +180,11 @@
         <div class="flex-1 flex flex-col min-w-0">
 
             <!-- Topbar -->
-            <header class="h-14 border-b border-[#D8D6C4] bg-[#FAF7F0] px-4 sm:px-8 flex items-center justify-between gap-4 sticky top-0 z-30">
-                <div class="flex items-center gap-3">
+            <header class="min-h-14 py-2 border-b border-[#D8D6C4] bg-[#FAF7F0] px-4 sm:px-8 flex items-center justify-between gap-2 sm:gap-4 sticky top-0 z-30">
+                <div class="flex items-center gap-2 sm:gap-3 min-w-0">
                     <!-- Tombol Hamburger Mobile -->
                     <button @click="sidebarOpen = true"
-                            class="lg:hidden p-1.5 rounded-md border border-[#D8D6C4] bg-[#EDE9D9] text-[#263B2C]"
+                            class="lg:hidden p-1.5 rounded-md border border-[#D8D6C4] bg-[#EDE9D9] text-[#263B2C] shrink-0"
                             aria-label="Menu">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
@@ -192,16 +192,16 @@
                     </button>
 
                     <!-- Breadcrumb -->
-                    <nav class="text-xs font-medium flex items-center gap-1.5">
-                        <a href="{{ url('/dashboard') }}" class="text-[#586B56] hover:text-[#142318]">Admin</a>
-                        <span class="text-[#586B56]">/</span>
-                        <span class="text-[#142318] font-bold">{{ $displayBreadcrumb }}</span>
+                    <nav class="text-xs font-medium flex items-center gap-1.5 min-w-0">
+                        <a href="{{ url('/dashboard') }}" class="text-[#586B56] hover:text-[#142318] shrink-0">Admin</a>
+                        <span class="text-[#586B56] shrink-0">/</span>
+                        <span class="text-[#142318] font-bold truncate">{{ $displayBreadcrumb }}</span>
                     </nav>
                 </div>
 
                 <!-- Kanan: Switcher ID / EN & Badge Akses admin -->
-                <div class="flex items-center gap-2.5">
-                    <div class="flex items-center bg-[#EDE9D9] border border-[#D8D6C4] rounded-md px-2.5 py-1 text-[11px] font-semibold">
+                <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                    <div class="flex items-center bg-[#EDE9D9] border border-[#D8D6C4] rounded-md px-2 sm:px-2.5 py-1 text-[11px] font-semibold">
                         <a href="{{ Route::has('lang.switch') ? route('lang.switch', 'id') : '#' }}"
                            class="{{ app()->getLocale() === 'id' ? 'text-[#142318] font-bold' : 'text-[#586B56] hover:text-[#142318]' }}">ID</a>
                         <span class="mx-1 text-[#D8D6C4]">/</span>
@@ -209,7 +209,7 @@
                            class="{{ app()->getLocale() === 'en' ? 'text-[#142318] font-bold' : 'text-[#586B56] hover:text-[#142318]' }}">EN</a>
                     </div>
 
-                    <span class="px-3 py-1 rounded-md bg-[#E6E8D6] border border-[#D8D6C4] text-[11px] font-medium text-[#263B2C]">
+                    <span class="px-2.5 sm:px-3 py-1 rounded-md bg-[#E6E8D6] border border-[#D8D6C4] text-[10px] sm:text-[11px] font-medium text-[#263B2C] whitespace-nowrap">
                         {{ $isEn ? 'Admin access' : 'Akses admin' }}
                     </span>
                 </div>

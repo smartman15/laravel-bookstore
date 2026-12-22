@@ -12,7 +12,7 @@
         $totalAmount = (float) ($order->total_price ?? 0);
     @endphp
 
-    <section class="max-w-2xl mx-auto px-4 sm:px-6 pt-12 pb-16">
+    <section class="max-w-2xl mx-auto px-4 sm:px-6 pt-3 pb-16">
         <div class="bg-[#FDFBF7] border border-[#D8D6C4] rounded-2xl p-6 sm:p-10 shadow-[0_2px_12px_rgba(38,59,44,0.03)]">
             <!-- Ikon Centang -->
             <div class="w-10 h-10 rounded-xl bg-[#D5E1CE] text-[#24533D] flex items-center justify-center mb-5">

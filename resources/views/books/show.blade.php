@@ -384,9 +384,9 @@
                             <label class="block text-xs font-semibold text-[#263B2C] mb-1.5">
                                 Rating <span class="text-red-600">*</span>
                             </label>
-                            <div class="flex items-center gap-2">
+                            <div class="flex flex-wrap items-center gap-2">
                                 @for($r = 5; $r >= 1; $r--)
-                                    <label class="inline-flex items-center gap-1 text-xs text-[#263B2C] cursor-pointer bg-[#F5F1E6] px-2.5 py-1 rounded-md border border-[#D8D6C4] hover:border-[#24533D]">
+                                    <label class="inline-flex items-center gap-1 text-xs text-[#263B2C] cursor-pointer bg-[#F5F1E6] px-2.5 py-1 rounded-md border border-[#D8D6C4] hover:border-[#24533D] shrink-0">
                                         <input type="radio" name="rating" value="{{ $r }}" {{ old('rating', 5) == $r ? 'checked' : '' }} class="text-[#24533D] focus:ring-[#24533D]">
                                         <span>{{ $r }} &#9733;</span>
                                     </label>
